@@ -35,11 +35,19 @@ for epoch in range(epochs):
 
     # Loss and one-hot
 
-    probs_y = probs[filas, y]
-    nll = -np.log(probs_y + 1e-12)
+    target_probs = probs[filas, y]
+    nll = -np.log(target_probs + 1e-12)
     loss = np.mean(nll)
     one_hot = np.zeros_like(probs)
     one_hot[filas, y] = 1
+
+
+    # Accuracy
+
+    y_probs = np.argmax(probs, axis=1)
+    mask = (y == y_probs)
+    successes = mask.sum()
+    accuracy_pct = successes / 32 * 100
 
 
     # Backward
@@ -59,7 +67,7 @@ for epoch in range(epochs):
     b2 = b2 - alpha * db2
     w1 = w1 - alpha * dw1
     b1 = b1 - alpha * db1
-    print(f"epoch {epoch + 1:4d}/{epochs} | loss: {loss:.4f}")
+    print(f"epoch {epoch + 1:4d}/{epochs} | loss: {loss:.4f} | accuracy: {accuracy_pct:.2f}%")
     
     
 
